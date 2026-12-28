@@ -1,0 +1,17 @@
+@font-face{font-family:"Bowlby One";src:url(title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(text.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{--bg:#fff;--ink:#131316;--mute:#5b5b63;--line:#dfdfe3;--link:#07733f;margin:0;font:500 17px/1.6 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+@media(prefers-color-scheme:dark){body{--bg:#121215;--ink:#f6f6f8;--mute:#a5a5b0;--line:#34343c;--link:#4fd693}}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,58px);margin:0 0 14px}h2{font-size:24px;margin:38px 0 8px}p,ul{margin:0 0 14px}ul{padding-left:22px}li{margin-bottom:6px}
+a{color:var(--link);font-weight:700}a:focus-visible{outline:3px solid #c9f24b;outline-offset:3px}
+header{background:#0b4a31;color:#fff}.in{max-width:1000px;margin:auto;padding:20px}
+nav{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline}
+nav .b{display:flex;align-items:center;gap:10px;font:400 20px "Bowlby One",Impact,sans-serif;margin-right:auto}nav img{width:42px;height:42px;border-radius:10px;display:block}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding-top:30px;padding-bottom:0}.hero p{font-size:20px;max-width:30em}
+.pill{display:inline-block;background:#c9f24b;color:#131316;border-radius:14px;padding:12px 20px;font-weight:800}
+.ph{display:flex;justify-content:center;gap:16px;height:440px;overflow:hidden}.ph img{width:205px;height:auto;align-self:flex-start;border-radius:26px 26px 0 0;border:6px solid #131316;border-bottom:0}.ph img+img{margin-top:54px}
+main.in{padding-top:44px;padding-bottom:50px}main.text{max-width:720px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.steps h2{margin-top:0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:6px 20px}
+@media(max-width:760px){.hero,.steps{grid-template-columns:1fr}.hero{gap:26px}.steps{gap:18px}.ph{height:290px}.ph img{width:46%}nav .b{width:100%}nav{gap:0 22px}h1{font-size:33px}}
