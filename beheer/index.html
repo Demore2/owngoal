@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Own Goal beheer</title>
+<link rel="icon" href="../logo.png">
+<style>
+@font-face{font-family:"Bowlby One";src:url(../title.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(../text.woff2) format("woff2")}
+*{box-sizing:border-box}html{color-scheme:light dark}[hidden]{display:none!important}
+body{--bg:#fff;--card:#f4f4f6;--line:#dfdfe3;--ink:#131316;--mute:#5b5b63;--bar:#07804a;--hi:#0b4a31;margin:0;font:500 15px/1.45 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+@media(prefers-color-scheme:dark){body{--bg:#121215;--card:#1e1e23;--line:#34343c;--ink:#f6f6f8;--mute:#a5a5b0;--bar:#35b877;--hi:#c9f24b}}
+header{background:#0b4a31;color:#fff}header .in{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header img{width:38px;height:38px;border-radius:9px}header b{font:400 20px "Bowlby One",Impact,sans-serif;margin-right:auto}
+.in{max-width:1180px;margin:auto;padding:14px 20px}button{font:inherit;font-weight:700;color:inherit;border:0;background:none;cursor:pointer;min-height:40px;border-radius:10px;padding:0 14px}button:focus-visible{outline:3px solid #c9f24b;outline-offset:2px}
+header button{border:1.5px solid #ffffff55}.seg{display:inline-flex;background:var(--card);border-radius:12px;padding:3px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0 18px}.row .mu{margin-left:auto}.mu{color:var(--mute);font-weight:500}
+h2{font-size:18px;font-weight:800;margin:0}section{margin-bottom:30px}section>h2{margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tile{background:var(--card);border-radius:14px;padding:14px 16px}.tile span{display:block}.tile strong{display:block;font-size:30px;font-weight:800;line-height:1.2}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:34px;align-items:start}.cols>*{min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.plot{position:relative}.plot svg{display:block;width:100%;height:240px;overflow:visible}.plot text{font:500 12px Figtree,sans-serif;fill:var(--mute)}.plot .g{stroke:var(--line)}.plot .b{fill:var(--bar)}.plot g:hover .b,.plot g:focus .b{fill:var(--hi)}.plot g{outline:0}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:9px;padding:7px 11px;font-size:13px;white-space:nowrap;transform:translate(-50%,-100%)}
+.hb{display:grid;grid-template-columns:110px 1fr 92px;gap:10px;align-items:center;padding:6px 0}.hb i{display:block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse}th{color:var(--mute);font-weight:600;font-size:13px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:32px}
+#login{max-width:420px;margin:12vh auto;text-align:center;padding:20px}#login img{width:110px;border-radius:25px}#login h1{font:400 32px "Bowlby One",Impact,sans-serif;margin:16px 0 6px}#login button{background:#0b4a31;color:#fff;min-height:52px;width:100%;margin-top:18px;font-size:17px}
+.err{color:#a04b00;font-weight:700}@media(prefers-color-scheme:dark){.err{color:#ffb266}}
+@media(max-width:860px){.tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.row .mu{margin-left:0}}@media(max-width:420px){.tile strong{font-size:25px}.tile{padding:12px}.seg button{padding:0 10px}}
+</style>
+</head>
+<body>
+<div id="login" hidden><img src="../logo.png" alt=""><h1>Own Goal beheer</h1><p class="mu">Alleen voor de beheerder.</p><button id="in">Inloggen met Google</button><p class="err" id="lerr" role="status"></p></div>
+<div id="app" hidden>
+<header><div class="in"><img src="../logo.png" alt=""><b>Own Goal</b><button id="out">Uitloggen</button></div></header>
+<main class="in">
+<div class="row"><div class="seg" id="per" role="group" aria-label="Periode"><button data-d="1">Vandaag</button><button data-d="7">7 dagen</button><button data-d="30">30 dagen</button><button data-d="90">90 dagen</button></div><button id="re" style="background:var(--card)">Vernieuwen</button><span class="mu" id="when" role="status"></span></div>
+<section><h2>Spelers</h2><div class="tiles" id="t1"></div></section>
+<section><h2>Spelen</h2><div class="tiles" id="t2"></div></section>
+<div class="cols"><section><div class="head"><h2 id="ct"></h2><div class="seg" id="mea" role="group" aria-label="Wat je ziet"><button data-m="g">Drafts</button><button data-m="a">Actief</button><button data-m="n">Nieuw</button></div></div><div class="plot" id="plot"></div><details><summary>Als tabel</summary><div class="sc" id="tab"></div></details></section>
+<section><h2>Competities</h2><div id="lea"></div></section></div>
+<div class="cols"><section><h2>Nieuwste spelers</h2><div class="sc" id="lat"></div></section><section><h2>Meeste drafts</h2><div class="sc" id="top"></div></section></div>
+<section><h2>Geld</h2><p class="mu">Ads en premium komen hier zodra ze in de app zitten.</p></section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://vjormwbqkwgtcnwljxaf.supabase.co','sb_publishable_SuKVuLcaMOGN0PB_rghtOQ_AOKwWJm0',{auth:{flowType:'pkce',storageKey:'owngoal-beheer'}});
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>Number(n||0).toLocaleString('nl-NL');
+const LG={E:'English',S:'Spanish',G:'German',I:'Italian',F:'French',N:'Dutch',C:'The Champions',W:'Worldwide'},VIA={apple:'Apple',google:'Google',email:'Mail'},MN={g:['Drafts per dag','drafts'],a:['Actieve spelers per dag','actief'],n:['Nieuwe spelers per dag','nieuw']};
+let days=7,mea='g',D=null;
+const show=x=>{$('login').hidden=x!=='login';$('app').hidden=x!=='app'};
+const pc=(a,b)=>b?Math.round(a/b*100)+'%':'nog niet bekend';
+const vs=(a,b)=>days===1?`gisteren ${nf(b)}`:a===b?`gelijk aan de ${days} dagen ervoor`:`${a>b?'▲ +':'▼ -'}${nf(Math.abs(a-b))} t.o.v. ${days} dagen ervoor`;
+const tile=(l,v,s)=>`<div class="tile"><span>${l}</span><strong>${v}</strong><span class="mu">${s}</span></div>`;
+const day=(d,o)=>new Date(d+'T12:00').toLocaleDateString('nl-NL',o||{day:'numeric',month:'short'});
+const table=(h,r)=>r.length?`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mu">Nog niets in deze periode.</p>';
+function draw(){document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===days));document.querySelectorAll('#mea button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mea));if(!D)return;
+ $('when').textContent='Gemeten om '+new Date(D.now).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+ $('t1').innerHTML=tile('Spelers met account',nf(D.players),Object.entries(D.via).map(([k,v])=>`${VIA[k]||esc(k)} ${nf(v)}`).join(', ')||'nog niemand')+tile('Nieuw',nf(D.new),vs(D.new,D.new_prev))+tile('Actief',nf(D.active),days===1?vs(D.active,D.active_prev):`${nf(D.today)} vandaag, ${vs(D.active,D.active_prev)}`)+tile('Komt dag erna terug',pc(D.d1.back,D.d1.n),`${nf(D.d1.back)} van ${nf(D.d1.n)} spelers, in week 2: ${pc(D.d7.back,D.d7.n)}`);
+ $('t2').innerHTML=tile('Drafts gespeeld',nf(D.drafts),vs(D.drafts,D.drafts_prev))+tile('Drafts afgemaakt',pc(D.drafts,D.started),`${nf(D.started)} gestart`)+tile('Tijd per draft',D.secs?`${Math.floor(D.secs/60)}:${String(D.secs%60).padStart(2,'0')}`:'0:00',`${nf(D.titles)} titels in ${nf(D.solo)} drafts`)+tile('Coins verdiend',nf(D.coins_out),`${nf(D.coins_held)} in bezit, ${nf(D.boosters)} spelers met een boost`);
+ $('ct').textContent=MN[mea][0];chart();$('tab').innerHTML=table(['Dag','Drafts','Actief','Nieuw'],[...D.days].reverse().map(x=>[day(x.d,{weekday:'short',day:'numeric',month:'short'}),nf(x.g),nf(x.a),nf(x.n)]));
+ const mx=Math.max(1,...D.leagues.map(x=>x.c));$('lea').innerHTML=D.leagues.map(x=>`<div class="hb"><span>${LG[x.l]||esc(x.l)}</span><i style="width:${x.c/mx*100}%"></i><span>${nf(x.c)} <span class="mu">${x.w?pc(x.w,x.c)+' titel':''}</span></span></div>`).join('')||'<p class="mu">Nog niets in deze periode.</p>';
+ $('lat').innerHTML=table(['Speler','Via','Sinds','Drafts','Coins'],D.latest.map(x=>[esc(x.u),VIA[x.via]||esc(x.via),new Date(x.t).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),nf(x.n),nf(x.c)]));
+ $('top').innerHTML=table(['Speler','Drafts','Laatst'],D.top.map(x=>[esc(x.u),nf(x.n),new Date(x.t).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})]))}
+function chart(){const P=$('plot'),W=P.clientWidth||600,H=240,L=34,B=24,T=10,v=D.days.map(x=>x[mea]),raw=Math.max(4,...v),st=[1,2,5].flatMap(k=>[k,k*10,k*100,k*1e3,k*1e4]).sort((a,b)=>a-b).find(s=>raw/s<=4)||raw/4,mx=Math.ceil(raw/st)*st,y=n=>T+(H-T-B)*(1-n/mx),w=(W-L)/v.length,bw=Math.min(28,Math.max(2,w-2)),ev=Math.ceil(v.length/Math.max(2,Math.floor((W-L)/64)));
+ let s='';for(let k=0;k<=mx;k+=st)s+=`<line class="g" x1="${L}" x2="${W}" y1="${y(k)}" y2="${y(k)}"/><text x="${L-7}" y="${y(k)+4}" text-anchor="end">${nf(k)}</text>`;
+ D.days.forEach((d,i)=>{const x=L+w*i+(w-bw)/2,h=H-B-y(v[i]),r=Math.min(4,bw/2,h);s+=`<g tabindex="0" data-i="${i}" role="img" aria-label="${day(d.d)}: ${v[i]} ${MN[mea][1]}"><rect x="${L+w*i}" y="${T}" width="${w}" height="${H-T-B}" fill="transparent"/>${h>0?`<path class="b" d="M${x} ${H-B}V${y(v[i])+r}q0-${r} ${r}-${r}h${bw-2*r}q${r} 0 ${r} ${r}V${H-B}Z"/>`:''}</g>`;if((v.length-1-i)%ev===0)s+=`<text x="${L+w*i+w/2}" y="${H-5}" text-anchor="middle">${day(d.d)}</text>`});
+ P.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${MN[mea][0]}">${s}</svg><div class="tip" hidden></div>`;const tp=P.querySelector('.tip'),on=e=>{const g=e.target.closest('g[data-i]');if(!g){tp.hidden=true;return}const i=+g.dataset.i;tp.hidden=false;tp.textContent=`${day(D.days[i].d,{weekday:'short',day:'numeric',month:'short'})}: ${nf(v[i])} ${MN[mea][1]}`;tp.style.left=Math.min(W-75,Math.max(75,L+w*i+w/2))+'px';tp.style.top=y(v[i])-6+'px'};P.onpointermove=on;P.onfocus=on;P.addEventListener('focusin',on);P.onpointerleave=()=>tp.hidden=true}
+async function load(){draw();$('when').textContent='Laden...';const{data,error}=await sb.rpc('admin_stats',{p_days:days});if(error){if(/not_admin/.test(error.message)){await sb.auth.signOut();show('login');$('lerr').textContent='Dit Google-account heeft geen toegang.';return}if(/JWT|expired/i.test(error.message)){show('login');return}$('when').textContent='Ophalen lukte niet. Probeer het opnieuw.';show('app');return}D=data;show('app');draw()}
+$('in').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+$('out').onclick=async()=>{await sb.auth.signOut();D=null;show('login')};$('re').onclick=load;$('per').onclick=e=>{if(e.target.dataset.d){days=+e.target.dataset.d;load()}};$('mea').onclick=e=>{if(e.target.dataset.m){mea=e.target.dataset.m;draw()}};
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>D&&chart(),150)});
+sb.auth.getSession().then(({data})=>data.session?load():show('login'));
+</script>
+</body>
+</html>
